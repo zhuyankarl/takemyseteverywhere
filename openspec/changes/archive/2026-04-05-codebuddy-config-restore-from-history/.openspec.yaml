@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2026-03-24
+title: CodeBuddy IDE 配置快照与跨机器恢复
+description: >
+  探查确认云端无聊天消息历史 API（消息仅走 SSE 流），
+  改为实现本地配置的完整快照导出与恢复：
+  settings.json、state.vscdb 中的可读 key、snippets、
+  openspec 配置、.claude/ 规则与技能、AI 指令文件。
+  另提供云端会话元数据（仅 id/title/时间）导出作为历史索引。
+status: implemented

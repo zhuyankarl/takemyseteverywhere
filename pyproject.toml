@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "takemyset"
+version = "0.1.0"
+description = "Export and import your AI development environment (MCP, plugins, rules, memories, skills, agents) across machines"
+requires-python = ">=3.10"
+dependencies = ["requests"]
+
+[project.scripts]
+takemyset = "takemyset.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["takemyset*"]

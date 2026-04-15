@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2026-03-24
+title: CodeBuddy CN 版本 IDE 全量迁移支持
+description: >
+  为 takemyseteverywhere 增加 CodeBuddy CN（中国版）IDE 的完整配置迁移能力。
+  CN 版本使用独立目录（~/.codebuddycn 和 %APPDATA%/CodeBuddy CN/User），
+  需新增 namespace、路径解析和全套采集器，覆盖：
+  MCP 配置、插件列表、AI 设置、对话状态、技能、规则、state.vscdb 二进制打包。
+status: implemented

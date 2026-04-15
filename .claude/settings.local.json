@@ -1,0 +1,11 @@
+{
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "unrealMCP"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(printf '\\\\n---\\\\n')"
+    ]
+  }
+}
