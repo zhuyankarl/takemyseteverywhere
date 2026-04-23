@@ -83,6 +83,23 @@ def save_cloud_state(state: dict) -> Path:
 
 def update_cloud_state(**kwargs: Any) -> dict:
     state = load_cloud_state()
+    # A `passphrase` key set to None or empty string explicitly clears the
+    # stored value; any other key is applied as-is.
+    if "passphrase" in kwargs:
+        val = kwargs.pop("passphrase")
+        if val is None or val == "":
+            state.pop("passphrase", None)
+        else:
+            state["passphrase"] = val
     state.update(kwargs)
     save_cloud_state(state)
     return state
+
+
+def get_passphrase() -> Optional[str]:
+    """Return the stored passphrase for the current Gist, or None."""
+    state = load_cloud_state()
+    val = state.get("passphrase")
+    if isinstance(val, str) and val:
+        return val
+    return None

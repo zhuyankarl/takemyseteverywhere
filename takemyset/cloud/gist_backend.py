@@ -145,3 +145,76 @@ class GistBackend:
                 resp.raise_for_status()
                 return resp.text
         return file_info.get("content")
+
+    def list_user_gists(self) -> list[dict]:
+        """List all Gists owned by the authenticated user.
+
+        Follows the ``Link: rel="next"`` pagination header. Returns a list of
+        ``{"id", "description", "updated_at"}`` dicts.
+        """
+        results: list[dict] = []
+        url: Optional[str] = f"{_API_BASE}/gists?per_page=100"
+        while url:
+            resp = _request_with_retry(
+                "GET", url,
+                headers=self._headers,
+                timeout=_TIMEOUT,
+            )
+            if resp.status_code == 401:
+                raise GistError("Invalid GitHub token (401 Unauthorized)")
+            resp.raise_for_status()
+            for entry in resp.json():
+                results.append({
+                    "id": entry.get("id", ""),
+                    "description": entry.get("description") or "",
+                    "updated_at": entry.get("updated_at", ""),
+                })
+            url = self._next_link(resp.headers.get("Link"))
+        return results
+
+    @staticmethod
+    def _next_link(link_header: Optional[str]) -> Optional[str]:
+        """Parse a GitHub ``Link`` header and return the ``rel="next"`` URL, or None."""
+        if not link_header:
+            return None
+        for part in link_header.split(","):
+            segs = part.strip().split(";")
+            if len(segs) < 2:
+                continue
+            url_part = segs[0].strip()
+            if not (url_part.startswith("<") and url_part.endswith(">")):
+                continue
+            rels = [s.strip() for s in segs[1:]]
+            if any(r == 'rel="next"' for r in rels):
+                return url_part[1:-1]
+        return None
+
+    def update_gist_description(self, gist_id: str, description: str) -> None:
+        """Update a Gist's description (metadata only, no file changes)."""
+        resp = _request_with_retry(
+            "PATCH", f"{_API_BASE}/gists/{gist_id}",
+            headers=self._headers,
+            json={"description": description},
+            timeout=_TIMEOUT,
+        )
+        if resp.status_code == 404:
+            raise GistError(f"Gist not found: {gist_id}")
+        if resp.status_code >= 300:
+            raise GistError(
+                f"Failed to update Gist description: {resp.status_code} {resp.text[:200]}"
+            )
+
+    def find_gist_by_passphrase(self, passphrase: str) -> list[str]:
+        """Return IDs of Gists whose description advertises ``passphrase``.
+
+        ``passphrase`` must already be lowercased/validated. Matching is
+        case-insensitive and uses the ``takemyset:<passphrase>`` marker.
+        """
+        from takemyset.cloud.passphrase import parse_passphrase_from_description
+
+        matches: list[str] = []
+        for entry in self.list_user_gists():
+            extracted = parse_passphrase_from_description(entry.get("description"))
+            if extracted == passphrase:
+                matches.append(entry["id"])
+        return matches

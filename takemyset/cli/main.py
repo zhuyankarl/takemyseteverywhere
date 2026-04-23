@@ -441,13 +441,22 @@ def main() -> None:
     cloud_sub.add_parser("logout", help="Remove stored credentials")
 
     p_connect = cloud_sub.add_parser("connect", help="Connect to an existing cloud Gist by ID")
-    p_connect.add_argument("gist_id", metavar="GIST_ID", help="Gist ID from `cloud status` on another machine")
+    p_connect.add_argument("gist_id", nargs="?", metavar="GIST_ID",
+        help="Gist ID from `cloud status` on another machine (omit when using --passphrase)")
+    p_connect.add_argument("--passphrase", "-p", metavar="PASSPHRASE",
+        help="Resolve the Gist by passphrase instead of raw ID (mutually exclusive with GIST_ID)")
     p_connect.add_argument("--yes", "-y", action="store_true", help="Skip confirmation when replacing existing link")
 
     p_push = cloud_sub.add_parser("push", help="Push local config to cloud")
     p_push.add_argument("--dry-run", "-n", action="store_true", help="Preview without uploading")
+    p_push.add_argument("--passphrase", "-p", metavar="PASSPHRASE",
+        help="Tag the Gist with a memorable passphrase (>=6 chars, letters+digits)")
 
     p_pull = cloud_sub.add_parser("pull", help="Pull config from cloud to local")
+    p_pull.add_argument("passphrase", nargs="?", metavar="PASSPHRASE",
+        help="Resolve the Gist by passphrase (positional). Equivalent to --passphrase.")
+    p_pull.add_argument("--passphrase", "-p", dest="passphrase_flag", metavar="PASSPHRASE",
+        help="Resolve the Gist by passphrase (alternative to positional)")
     p_pull.add_argument("--dry-run", "-n", action="store_true", help="Preview without writing files")
     p_pull.add_argument("--yes", "-y", action="store_true", help="Skip confirmation prompt")
 

@@ -8,6 +8,11 @@
 
 **核心变更：**
 
+- **Cloud sync passphrases** — `cloud push --passphrase <pass>` 用 6 位以上字母+数字组合
+  在 Gist description 中打上 `takemyset:<pass>` 标记；其他机器只需 `cloud pull <pass>`
+  或 `cloud connect --passphrase <pass>` 即可通过密码解析出 Gist ID，无需复制完整 ID。
+  首次 push 时写入本地 state，后续 push 自动复用；push 时检测到不同 Gist 占用同一密码
+  会中止并提示冲突。`cloud status` 新增 passphrase 展示。
 - **`cloud pull --safe`（默认模式）** — pull 前自动备份将被覆盖的本地文件到 `~/.takemyset/backups/cloud-pull-<timestamp>/`
 - **`cloud pull --merge`** — 对 `settings.json` 类文件使用键值合并，对普通文件使用 latest-wins
 - **`cloud pull --force`** — 保留当前行为：无条件覆盖（需显式指定）

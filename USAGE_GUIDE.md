@@ -394,6 +394,37 @@ takemyset cloud push --dry-run
 takemyset cloud push
 ```
 
+### 使用密码（passphrase）代替 Gist ID
+
+`cloud push` / `cloud pull` / `cloud connect` 都支持用一串**6 位以上、同时含字母和数字**的
+密码（如 `dev42x9`）作为 Gist 的识别标签，免去复制冗长 Gist ID 的麻烦。
+
+```bash
+# 旧机：push 时打上密码标签
+takemyset cloud push --passphrase dev42x9
+
+# 新机：登录后直接用密码拉取（自动解析并记住对应的 Gist ID）
+takemyset cloud login --token ghp_xxxxxxxxxxxx
+takemyset cloud pull dev42x9 --yes
+
+# 也可以只关联、不拉取
+takemyset cloud connect --passphrase dev42x9
+```
+
+**格式规则：**
+- 长度 ≥ 6；只允许 ASCII 字母和数字；必须同时含字母和数字
+- 大小写不敏感（`Dev42X9` 与 `dev42x9` 等价）
+- 首次 push 时密码会写入 Gist description（形如 `takemyset:dev42x9`）并存入本地 state，
+  之后的 push 无需再传 `--passphrase`
+
+**冲突处理：**
+- push 时若发现远端已有另一个 Gist 使用同一密码，命令会中止并列出冲突的 Gist ID，
+  要求你改用另一个密码或手工清理
+- pull / connect 时若密码无匹配或匹配到多个 Gist，会报错并提示你执行 push 或换密码
+
+**安全说明：** 密码只是**发现标识**，不是凭证。真正的访问控制仍由 GitHub PAT 决定——
+任何人拿到密码但没有 PAT，也访问不了你的 Gist；所以密码可以和队友口头/聊天共享。
+
 ### 在新机器上关联（connect）
 
 新机器登录后，需要关联到旧机创建的 Gist（否则 pull 会提示 "No cloud data found"）。

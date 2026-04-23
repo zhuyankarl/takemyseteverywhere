@@ -41,10 +41,13 @@ takemyset import --file ai-setup.json --yes
 # 登录（需要 GitHub PAT，gist 权限）
 takemyset cloud login --token ghp_xxxxxxxxxxxx
 
-# 推送
-takemyset cloud push
+# 推送（用密码标记 Gist，便于在其他机器上识别）
+takemyset cloud push --passphrase dev42x9
 
-# 在另一台机器上关联并拉取
+# 在另一台机器上用同一密码直接拉取（无需复制 Gist ID）
+takemyset cloud pull dev42x9 --yes
+
+# 或使用原始 Gist ID 方式
 takemyset cloud connect <Gist ID>
 takemyset cloud pull --yes
 
