@@ -29,3 +29,6 @@ cloud-sessions.json
 
 # SpecStory
 .specstory/
+  
+# Memory Brain (knox) runtime  
+.knox/  
