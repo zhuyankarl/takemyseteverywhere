@@ -80,6 +80,7 @@ takemyset cloud restore-guide --json      # 恢复指南（JSON，供 agent 用�
 ## 详细文档
 
 - [USAGE_GUIDE.md](USAGE_GUIDE.md) — 完整使用指南（含 AI Agent 操作指引）
+- [docs/CLOUD_SYNC.md](docs/CLOUD_SYNC.md) — 云同步零基础指南（新电脑从零到完成 push/pull）
 - [CHANGELOG.md](CHANGELOG.md) — 变更日志
 
 ## 路线图
